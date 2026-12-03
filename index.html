@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RailGo — Cari Jadwal & Pesan Tiket Kereta Api</title>
+  <meta name="description" content="RailGo: website statis untuk mencari jadwal kereta api, memfilter berdasarkan stasiun asal, tujuan, dan kelas layanan, menghitung tarif, serta mensimulasikan pemesanan tiket." />
+  <meta name="theme-color" content="#0b1020" />
+  <meta property="og:title" content="RailGo — Jadwal & Tiket Kereta Api" />
+  <meta property="og:description" content="Cari jadwal, hitung tarif, dan simulasikan pemesanan tiket kereta api langsung di browser." />
+  <meta property="og:type" content="website" />
+
+  <!-- Relative path: berfungsi di lokal maupun setelah deploy -->
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <a class="skip-link" href="#main">Lewati ke konten utama</a>
+
+  <!-- ================= HEADER / NAVIGASI ================= -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#beranda" class="brand" aria-label="RailGo — kembali ke beranda">
+        <span class="brand-mark" aria-hidden="true">🚆</span>
+        <span class="brand-text">Rail<strong>Go</strong></span>
+      </a>
+
+      <button
+        type="button"
+        class="nav-toggle"
+        id="navToggle"
+        aria-expanded="false"
+        aria-controls="primaryNav"
+        aria-label="Buka menu navigasi"
+      >
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="primary-nav" id="primaryNav" aria-label="Navigasi utama">
+        <ul>
+          <li><a href="#beranda">Beranda</a></li>
+          <li><a href="#jadwal">Jadwal</a></li>
+          <li><a href="#pesan">Pesan Tiket</a></li>
+          <li><a href="#armada">Armada</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ================= HERO ================= -->
+    <section id="beranda" class="hero">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow">Jadwal • Tarif • Pemesanan</p>
+          <h1>Perjalanan kereta api yang lebih terencana.</h1>
+          <p class="lead">
+            Cari jadwal keberangkatan, bandingkan kelas layanan, hitung tarif, dan lakukan
+            simulasi pemesanan tiket. Seluruh proses berjalan di browser Anda — tanpa server,
+            tanpa database, tanpa biaya.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#jadwal">Cari Jadwal</a>
+            <a class="btn btn-ghost" href="#armada">Lihat Armada</a>
+          </div>
+
+          <ul class="hero-stats">
+            <li>
+              <strong id="statKereta">0</strong>
+              <span>Jadwal kereta</span>
+            </li>
+            <li>
+              <strong id="statRute">0</strong>
+              <span>Stasiun terhubung</span>
+            </li>
+            <li>
+              <strong id="statArmada">0</strong>
+              <span>Unit armada</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="hero-art" aria-hidden="true">
+          <svg viewBox="0 0 440 280" role="presentation" focusable="false">
+            <defs>
+              <linearGradient id="bodyGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f5b544" />
+                <stop offset="100%" stop-color="#ff8a3d" />
+              </linearGradient>
+            </defs>
+
+            <rect x="20" y="228" width="400" height="8" rx="4" fill="#2a3556" />
+            <g fill="#1b2440">
+              <rect x="44" y="238" width="18" height="10" rx="3" />
+              <rect x="104" y="238" width="18" height="10" rx="3" />
+              <rect x="164" y="238" width="18" height="10" rx="3" />
+              <rect x="224" y="238" width="18" height="10" rx="3" />
+              <rect x="284" y="238" width="18" height="10" rx="3" />
+              <rect x="344" y="238" width="18" height="10" rx="3" />
+            </g>
+
+            <rect x="40" y="120" width="250" height="96" rx="18" fill="url(#bodyGrad)" />
+            <rect x="56" y="140" width="52" height="34" rx="8" fill="#0b1020" opacity="0.75" />
+            <rect x="118" y="140" width="52" height="34" rx="8" fill="#0b1020" opacity="0.75" />
+            <rect x="180" y="140" width="52" height="34" rx="8" fill="#0b1020" opacity="0.75" />
+            <rect x="242" y="140" width="32" height="34" rx="8" fill="#0b1020" opacity="0.75" />
+
+            <path d="M300 216 V150 a24 24 0 0 1 24-24 h52 a24 24 0 0 1 24 24 v66 z" fill="url(#bodyGrad)" />
+            <rect x="322" y="140" width="60" height="26" rx="8" fill="#0b1020" opacity="0.75" />
+            <circle cx="316" cy="188" r="6" fill="#ffe9a8" />
+            <circle cx="380" cy="188" r="6" fill="#ffe9a8" />
+
+            <g fill="#3ddc97">
+              <circle cx="80" cy="216" r="14" />
+              <circle cx="140" cy="216" r="14" />
+              <circle cx="200" cy="216" r="14" />
+              <circle cx="258" cy="216" r="14" />
+              <circle cx="330" cy="216" r="14" />
+              <circle cx="384" cy="216" r="14" />
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= JADWAL / FILTER ================= -->
+    <section id="jadwal" class="section">
+      <div class="container">
+        <header class="section-head">
+          <h2>Jadwal Keberangkatan</h2>
+          <p>Saring daftar jadwal berdasarkan stasiun asal, stasiun tujuan, kelas layanan, atau nama kereta.</p>
+        </header>
+
+        <form class="filter-bar" id="filterForm" novalidate>
+          <div class="field">
+            <label for="filterAsal">Stasiun Asal</label>
+            <select id="filterAsal" name="filterAsal">
+              <option value="">Semua stasiun</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="filterTujuan">Stasiun Tujuan</label>
+            <select id="filterTujuan" name="filterTujuan">
+              <option value="">Semua stasiun</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="filterKelas">Kelas Layanan</label>
+            <select id="filterKelas" name="filterKelas">
+              <option value="">Semua kelas</option>
+              <option value="Eksekutif">Eksekutif</option>
+              <option value="Bisnis">Bisnis</option>
+              <option value="Ekonomi">Ekonomi</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="filterCari">Nama Kereta</label>
+            <input
+              type="search"
+              id="filterCari"
+              name="filterCari"
+              placeholder="mis. Argo"
+              autocomplete="off"
+            />
+          </div>
+
+          <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Terapkan</button>
+            <button type="reset" class="btn btn-ghost" id="resetFilter">Reset</button>
+          </div>
+        </form>
+
+        <p class="filter-note" id="filterNote" role="status" aria-live="polite"></p>
+
+        <div class="card-grid" id="jadwalList"></div>
+      </div>
+    </section>
+
+    <!-- ================= PEMESANAN ================= -->
+    <section id="pesan" class="section section-alt">
+      <div class="container">
+        <header class="section-head">
+          <h2>Simulasi Pemesanan Tiket</h2>
+          <p>
+            Pilih kereta, tentukan jumlah penumpang, lalu lihat perhitungan tarif secara langsung.
+            Ini murni simulasi — tidak ada transaksi atau pembayaran nyata.
+          </p>
+        </header>
+
+        <div class="booking-layout">
+          <form class="booking-form" id="bookingForm" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="kereta">Kereta &amp; Relasi <span class="req">*</span></label>
+                <select id="kereta" name="kereta">
+                  <option value="">— Pilih kereta —</option>
+                </select>
+                <p class="field-error" id="err-kereta" role="alert"></p>
+              </div>
+
+              <div class="field">
+                <label for="tanggal">Tanggal Keberangkatan <span class="req">*</span></label>
+                <input type="date" id="tanggal" name="tanggal" />
+                <p class="field-error" id="err-tanggal" role="alert"></p>
+              </div>
+
+              <div class="field">
+                <label for="nama">Nama Penumpang <span class="req">*</span></label>
+                <input
+                  type="text"
+                  id="nama"
+                  name="nama"
+                  placeholder="Sesuai identitas"
+                  autocomplete="name"
+                />
+                <p class="field-error" id="err-nama" role="alert"></p>
+              </div>
+
+              <div class="field">
+                <label for="email">Email <span class="req">*</span></label>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  placeholder="nama@email.com"
+                  autocomplete="email"
+                />
+                <p class="field-error" id="err-email" role="alert"></p>
+              </div>
+
+              <div class="field">
+                <label for="telepon">No. WhatsApp <span class="req">*</span></label>
+                <input
+                  type="tel"
+                  id="telepon"
+                  name="telepon"
+                  placeholder="081234567890"
+                  inputmode="tel"
+                  autocomplete="tel"
+                />
+                <p class="field-error" id="err-telepon" role="alert"></p>
+              </div>
+
+              <div class="field">
+                <label for="jumlah">Jumlah Penumpang <span class="req">*</span></label>
+                <input type="number" id="jumlah" name="jumlah" min="1" max="6" step="1" value="1" />
+                <p class="field-error" id="err-jumlah" role="alert"></p>
+              </div>
+            </div>
+
+            <div class="field field-check">
+              <div class="check-row">
+                <input type="checkbox" id="syarat" name="syarat" />
+                <label for="syarat">Saya menyetujui syarat &amp; ketentuan simulasi pemesanan.</label>
+              </div>
+              <p class="field-error" id="err-syarat" role="alert"></p>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Hitung &amp; Pesan Tiket</button>
+              <button type="reset" class="btn btn-ghost" id="resetBooking">Bersihkan</button>
+            </div>
+          </form>
+
+          <aside class="summary" id="ringkasan" aria-live="polite" aria-label="Ringkasan tarif">
+            <p class="summary-empty">Pilih kereta pada formulir untuk melihat rincian tarif.</p>
+          </aside>
+        </div>
+
+        <div class="receipt" id="receipt" hidden></div>
+      </div>
+    </section>
+
+    <!-- ================= ARMADA ================= -->
+    <section id="armada" class="section">
+      <div class="container">
+        <header class="section-head">
+          <h2>Katalog Armada</h2>
+          <p>Informasi ringkas lokomotif dan kereta penumpang yang digunakan pada jadwal di atas.</p>
+        </header>
+
+        <div class="chips" id="armadaFilter" role="group" aria-label="Filter jenis armada">
+          <button type="button" class="chip is-active" data-jenis="Semua">Semua</button>
+          <button type="button" class="chip" data-jenis="Lokomotif">Lokomotif</button>
+          <button type="button" class="chip" data-jenis="Kereta Penumpang">Kereta Penumpang</button>
+          <button type="button" class="chip" data-jenis="Kereta Pendukung">Kereta Pendukung</button>
+        </div>
+
+        <div class="card-grid" id="armadaList"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p style="margin:0;">
+        <strong>RailGo</strong> — proyek demo statis. Seluruh data jadwal, tarif, dan armada bersifat fiktif.
+      </p>
+      <p style="margin:0;">Dibangun dengan HTML5, CSS3 &amp; Vanilla JavaScript.</p>
+    </div>
+  </footer>
+
+  <!-- Notifikasi (toast) -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
